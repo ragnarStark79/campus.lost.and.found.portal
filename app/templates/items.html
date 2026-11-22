@@ -3,84 +3,177 @@
 {% block title %}Browse Reports — Campus Lost and Found{% endblock %}
 
 {% block content %}
-<section class="card">
-  <h2>
-    {% if filters.type == 'lost' %}Lost Items
-    {% elif filters.type == 'found' %}Found Items
-    {% else %}All Reports{% endif %}
-    <span class="count-badge">{{ items | length }} item{{ 's' if items | length != 1 }}</span>
-  </h2>
+<!-- ── Page Header ──────────────────────────────────────────────── -->
+<header class="page-hero js-page-reveal">
+  <div class="page-hero__text">
+    <p class="section-eyebrow">CAMPUS DIRECTORY</p>
+    <div class="page-hero__title-row">
+      <h1 class="page-title">
+        {% if filters.type == 'lost' %}Lost Items
+        {% elif filters.type == 'found' %}Found Items
+        {% else %}All Reports{% endif %}
+      </h1>
+      <span class="count-badge">{{ items | length }} item{{ 's' if items | length != 1 }}</span>
+    </div>
+    <p class="page-subtitle">
+      {% if filters.type == 'lost' %}
+        Browse belongings reported missing across campus and help reunite them with their owners.
+      {% elif filters.type == 'found' %}
+        Explore items turned in by honest finders across campus and claim what belongs to you.
+      {% else %}
+        Search and filter every lost and found report submitted across campus.
+      {% endif %}
+    </p>
+  </div>
 
-  <!-- ── Filter / search bar ─────────────────────────────────── -->
-  <form method="get" action="{{ url_for('main.browse') }}" class="filter-form" id="filterForm">
-    <div class="filter-row">
+  <div class="page-hero__actions">
+    {% if filters.type == 'found' %}
+      <a href="{{ url_for('main.report_found') }}" class="glass-btn glass-btn--success">
+        <span>Report Found Item</span>
+      </a>
+    {% else %}
+      <a href="{{ url_for('main.report_lost') }}" class="glass-btn glass-btn--danger">
+        <span>Report Lost Item</span>
+      </a>
+    {% endif %}
+  </div>
+</header>
+
+<!-- ── Separated Search Bar & Horizontal Filter Toolbar ─────────── -->
+<search class="browse-controls-wrap js-page-reveal" aria-label="Search and filter campus reports">
+  <form method="get" action="{{ url_for('main.browse') }}" class="browse-form" id="filterForm">
+
+    <!-- 1. Prominent Standalone Glass Search Section -->
+    <div class="search-bar-glass">
+      <label for="searchInput" class="visually-hidden">Search by name, description or location</label>
+      <svg viewBox="0 0 20 20" fill="none" class="search-bar-glass__icon" aria-hidden="true">
+        <circle cx="9" cy="9" r="5.8" stroke="currentColor" stroke-width="1.6" />
+        <path d="M13.6 13.6L17.2 17.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
       <input type="text"
              name="q"
              id="searchInput"
-             placeholder="Search by name, description or location…"
+             placeholder="Search by item name, description, or campus location…"
              value="{{ filters.q }}"
-             class="form-control" />
-
-      <select name="type" class="form-control">
-        <option value="">All Types</option>
-        <option value="lost"  {{ 'selected' if filters.type == 'lost' }}>Lost</option>
-        <option value="found" {{ 'selected' if filters.type == 'found' }}>Found</option>
-      </select>
-
-      <select name="category" class="form-control">
-        <option value="">All Categories</option>
-        {% for cat in categories %}
-          <option value="{{ cat }}" {{ 'selected' if filters.category == cat }}>{{ cat }}</option>
-        {% endfor %}
-      </select>
-
-      <select name="status" class="form-control">
-        <option value="">All Statuses</option>
-        <option value="open"    {{ 'selected' if filters.status == 'open' }}>Open</option>
-        <option value="claimed" {{ 'selected' if filters.status == 'claimed' }}>Claimed</option>
-        <option value="closed"  {{ 'selected' if filters.status == 'closed' }}>Closed</option>
-      </select>
+             autocorrect="off"
+             spellcheck="false"
+             class="search-bar-glass__input" />
+      <button
+        type="button"
+        class="search-bar-glass__clear"
+        id="clearSearchBtn"
+        aria-label="Clear search query"
+        {% if not filters.q %}hidden{% endif %}
+      >
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+      <button type="submit" class="glass-btn glass-btn--primary search-bar-glass__submit">Search</button>
     </div>
 
-    <div class="filter-row filter-row-dates">
-      <label>From:
-        <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control" />
-      </label>
-      <label>To:
-        <input type="date" name="date_to"   value="{{ filters.date_to }}"   class="form-control" />
-      </label>
-      <button type="submit" class="btn btn-primary">Search</button>
-      <a href="{{ url_for('main.browse') }}" class="btn btn-outline">Clear</a>
+    <!-- 2. Distinct Horizontal Filter Toolbar -->
+    <div class="filter-toolbar">
+      <div class="filter-toolbar__group">
+        <label for="filterType" class="visually-hidden">Item Type</label>
+        <select id="filterType" name="type" class="filter-select">
+          <option value="">All Types</option>
+          <option value="lost"  {{ 'selected' if filters.type == 'lost' }}>Lost</option>
+          <option value="found" {{ 'selected' if filters.type == 'found' }}>Found</option>
+        </select>
+
+        <label for="filterCategory" class="visually-hidden">Category</label>
+        <select id="filterCategory" name="category" class="filter-select">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {{ 'selected' if filters.category == cat }}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="filterStatus" class="visually-hidden">Status</label>
+        <select id="filterStatus" name="status" class="filter-select">
+          <option value="">All Statuses</option>
+          <option value="open"    {{ 'selected' if filters.status == 'open' }}>Open</option>
+          <option value="claimed" {{ 'selected' if filters.status == 'claimed' }}>Claimed</option>
+          <option value="closed"  {{ 'selected' if filters.status == 'closed' }}>Closed</option>
+        </select>
+      </div>
+
+      <span class="filter-toolbar__divider" aria-hidden="true"></span>
+
+      <div class="filter-toolbar__dates">
+        <div class="filter-date-pill">
+          <label for="dateFrom" class="filter-date-pill__label">From</label>
+          <input type="date" id="dateFrom" name="date_from" value="{{ filters.date_from }}" class="filter-date-input" />
+        </div>
+        <div class="filter-date-pill">
+          <label for="dateTo" class="filter-date-pill__label">To</label>
+          <input type="date" id="dateTo" name="date_to" value="{{ filters.date_to }}" class="filter-date-input" />
+        </div>
+      </div>
+
+      <div class="filter-toolbar__actions">
+        <button type="submit" class="glass-btn glass-btn--subtle filter-toolbar__btn">Apply</button>
+        <a href="{{ url_for('main.browse') }}" class="filter-clear-link">Clear</a>
+      </div>
     </div>
+
   </form>
-</section>
+</search>
 
-<!-- ── Results ─────────────────────────────────────────────────── -->
+<!-- ── Results Grid / Empty State ───────────────────────────────── -->
 {% if items %}
   <div class="items-grid" id="itemsGrid">
     {% for item in items %}
-      <a href="{{ url_for('main.item_detail', item_id=item.id) }}" class="item-card">
+      <a href="{{ url_for('main.item_detail', item_id=item.id) }}" class="glass-card item-card js-item-card">
         <div class="item-card-top">
           <span class="badge badge-{{ item.type }}">{{ item.type_label }}</span>
           <span class="badge badge-status-{{ item.status }}">{{ item.status_label }}</span>
         </div>
-        <h3 class="item-title">{{ item.title }}</h3>
+        <h2 class="item-title">{{ item.title }}</h2>
         {% if item.description %}
-          <p class="item-desc">{{ item.description | truncate(80) }}</p>
+          <p class="item-desc">{{ item.description | truncate(95) }}</p>
         {% endif %}
-        <p class="item-meta">📂 {{ item.category }}</p>
-        <p class="item-meta">📍 {{ item.location }}</p>
-        <p class="item-meta">📅 {{ item.date_occurred }}</p>
-        <p class="item-meta">👤 {{ item.reporter_name }}</p>
+        <div class="item-meta-list">
+          <p class="item-meta">
+            <svg viewBox="0 0 16 16" fill="none" class="item-meta__icon" aria-hidden="true"><path d="M2.5 4.5C2.5 3.67 3.17 3 4 3H6.5L8 4.5H12C12.83 4.5 13.5 5.17 13.5 6V11.5C13.5 12.33 12.83 13 12 13H4C3.17 13 2.5 12.33 2.5 11.5V4.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+            <span>{{ item.category }}</span>
+          </p>
+          <p class="item-meta">
+            <svg viewBox="0 0 16 16" fill="none" class="item-meta__icon" aria-hidden="true"><path d="M8 2.2C5.5 2.2 3.5 4.2 3.5 6.7C3.5 9.8 7.1 13.1 7.75 13.7C7.9 13.84 8.1 13.84 8.25 13.7C8.9 13.1 12.5 9.8 12.5 6.7C12.5 4.2 10.5 2.2 8 2.2Z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="6.6" r="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
+            <span>{{ item.location }}</span>
+          </p>
+          <p class="item-meta">
+            <svg viewBox="0 0 16 16" fill="none" class="item-meta__icon" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 2V4.5M10.5 2V4.5M2.5 6.8H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            <span>{{ item.date_occurred }}</span>
+          </p>
+          <p class="item-meta">
+            <svg viewBox="0 0 16 16" fill="none" class="item-meta__icon" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 13.2C4.2 10.9 5.9 9.7 8 9.7C10.1 9.7 11.8 10.9 12.5 13.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            <span>{{ item.reporter_name }}</span>
+          </p>
+        </div>
+        <span class="item-card__cta" aria-hidden="true">View details &rarr;</span>
       </a>
     {% endfor %}
   </div>
 {% else %}
-  <div class="card empty-state">
-    <p>No reports match your search.</p>
-    <a href="{{ url_for('main.browse') }}" class="btn btn-outline">Clear filters</a>
+  <div class="glass-panel empty-state js-page-reveal">
+    <div class="empty-state__icon" aria-hidden="true">
+      <svg viewBox="0 0 28 28" fill="none">
+        <circle cx="13" cy="13" r="8" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M19 19L24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <p class="empty-state__title">No matching reports found</p>
+    <p class="empty-state__copy">Try adjusting or clearing your filters, or submit a new report so the campus community can help.</p>
+    <div class="empty-state__actions">
+      <a href="{{ url_for('main.browse') }}" class="glass-btn glass-btn--subtle">Clear filters</a>
+      {% if filters.type == 'found' %}
+        <a href="{{ url_for('main.report_found') }}" class="glass-btn glass-btn--success">Report Found Item</a>
+      {% else %}
+        <a href="{{ url_for('main.report_lost') }}" class="glass-btn glass-btn--danger">Report Lost Item</a>
+      {% endif %}
+    </div>
   </div>
 {% endif %}
-
 {% endblock %}
-

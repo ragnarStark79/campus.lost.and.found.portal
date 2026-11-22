@@ -1,76 +1,130 @@
+<!-- ── Panel 01: Item Information ──────────────────────────────── -->
+<fieldset class="glass-panel form-section-panel js-form-section" id="section-item" data-step="1">
+  <legend class="visually-hidden">01 — Item Information</legend>
+  <div class="form-section-panel__head" aria-hidden="true">
+    <span class="form-section__step">01</span>
+    <div>
+      <h2 class="form-section-panel__title">Item Information</h2>
+      <p class="form-section-panel__desc">Identify the item clearly with a concise name and category.</p>
+    </div>
+  </div>
+
+  <div class="form-grid">
     <!-- Title -->
     <div class="form-group {{ 'has-error' if errors.title }}">
-      <label for="title">Item Name <span class="required">*</span></label>
+      <label for="title">Item Name <span class="required" aria-hidden="true">*</span></label>
       <input type="text" id="title" name="title"
              value="{{ form_data.get('title', '') }}"
              placeholder="e.g. Black leather wallet, Blue water bottle"
-             maxlength="120" class="form-control" required />
-      {% if errors.title %}<span class="error-msg">{{ errors.title }}</span>{% endif %}
+             maxlength="120" class="form-control" required
+             {% if errors.title %}aria-invalid="true" aria-describedby="err-title"{% endif %} />
+      {% if errors.title %}<span id="err-title" class="error-msg" role="alert">{{ errors.title }}</span>{% endif %}
     </div>
 
     <!-- Category -->
     <div class="form-group {{ 'has-error' if errors.category }}">
-      <label for="category">Category <span class="required">*</span></label>
-      <select id="category" name="category" class="form-control" required>
+      <label for="category">Category <span class="required" aria-hidden="true">*</span></label>
+      <select id="category" name="category" class="form-control" required
+              {% if errors.category %}aria-invalid="true" aria-describedby="err-category"{% endif %}>
         <option value="">— Select a category —</option>
         {% for cat in categories %}
           <option value="{{ cat }}" {{ 'selected' if form_data.get('category') == cat }}>{{ cat }}</option>
         {% endfor %}
       </select>
-      {% if errors.category %}<span class="error-msg">{{ errors.category }}</span>{% endif %}
+      {% if errors.category %}<span id="err-category" class="error-msg" role="alert">{{ errors.category }}</span>{% endif %}
     </div>
+  </div>
 
+  <!-- Description -->
+  <div class="form-group form-group--full {{ 'has-error' if errors.description }}">
+    <label for="description">Description</label>
+    <textarea id="description" name="description"
+              rows="3" maxlength="1000" class="form-control"
+              placeholder="Colour, brand, stickers, serial numbers, or distinguishing features…"
+              {% if errors.description %}aria-invalid="true" aria-describedby="err-description"{% endif %}>{{ form_data.get('description', '') }}</textarea>
+    {% if errors.description %}<span id="err-description" class="error-msg" role="alert">{{ errors.description }}</span>{% endif %}
+  </div>
+</fieldset>
+
+<!-- ── Panel 02: Location & Date / Discovery Information ───────── -->
+<fieldset class="glass-panel form-section-panel js-form-section" id="section-location" data-step="2">
+  <legend class="visually-hidden">02 — {{ section2_title | default('Location & Date') }}</legend>
+  <div class="form-section-panel__head" aria-hidden="true">
+    <span class="form-section__step">02</span>
+    <div>
+      <h2 class="form-section-panel__title">{{ section2_title | default('Location & Date') }}</h2>
+      <p class="form-section-panel__desc">{{ section2_desc | default('Pinpoint where and when this occurred on campus.') }}</p>
+    </div>
+  </div>
+
+  <div class="form-grid">
     <!-- Location -->
     <div class="form-group {{ 'has-error' if errors.location }}">
-      <label for="location">{{ location_label }} <span class="required">*</span></label>
+      <label for="location">{{ location_label }} <span class="required" aria-hidden="true">*</span></label>
       <input type="text" id="location" name="location"
              value="{{ form_data.get('location', '') }}"
              placeholder="e.g. Library, Block A Lecture Hall, Canteen"
              maxlength="200" class="form-control"
-             list="location-suggestions" required />
+             list="location-suggestions" required
+             {% if errors.location %}aria-invalid="true" aria-describedby="err-location"{% endif %} />
       <datalist id="location-suggestions">
         {% for loc in locations %}
           <option value="{{ loc }}">
         {% endfor %}
       </datalist>
-      {% if errors.location %}<span class="error-msg">{{ errors.location }}</span>{% endif %}
+      {% if errors.location %}<span id="err-location" class="error-msg" role="alert">{{ errors.location }}</span>{% endif %}
     </div>
 
     <!-- Date -->
     <div class="form-group {{ 'has-error' if errors.date_occurred }}">
-      <label for="date_occurred">{{ date_label }} <span class="required">*</span></label>
+      <label for="date_occurred">{{ date_label }} <span class="required" aria-hidden="true">*</span></label>
       <input type="date" id="date_occurred" name="date_occurred"
              value="{{ form_data.get('date_occurred', today) }}"
-             max="{{ today }}" class="form-control" required />
-      {% if errors.date_occurred %}<span class="error-msg">{{ errors.date_occurred }}</span>{% endif %}
+             max="{{ today }}" class="form-control" required
+             {% if errors.date_occurred %}aria-invalid="true" aria-describedby="err-date"{% endif %} />
+      {% if errors.date_occurred %}<span id="err-date" class="error-msg" role="alert">{{ errors.date_occurred }}</span>{% endif %}
     </div>
+  </div>
+</fieldset>
 
-    <!-- Description -->
-    <div class="form-group {{ 'has-error' if errors.description }}">
-      <label for="description">Description</label>
-      <textarea id="description" name="description"
-                rows="3" maxlength="1000" class="form-control"
-                placeholder="Colour, brand, distinguishing features…">{{ form_data.get('description', '') }}</textarea>
-      {% if errors.description %}<span class="error-msg">{{ errors.description }}</span>{% endif %}
+<!-- ── Panel 03: Reporter / Finder Information ─────────────────── -->
+<fieldset class="glass-panel form-section-panel js-form-section" id="section-reporter" data-step="3">
+  <legend class="visually-hidden">03 — {{ section3_title | default('Reporter Information') }}</legend>
+  <div class="form-section-panel__head" aria-hidden="true">
+    <span class="form-section__step">03</span>
+    <div>
+      <h2 class="form-section-panel__title">{{ section3_title | default('Reporter Information') }}</h2>
+      <p class="form-section-panel__desc">{{ section3_desc | default('Provide a reliable way to coordinate handover.') }}</p>
     </div>
+  </div>
 
+  <div class="form-grid">
     <!-- Reporter name -->
     <div class="form-group {{ 'has-error' if errors.reporter_name }}">
-      <label for="reporter_name">Your Name <span class="required">*</span></label>
+      <label for="reporter_name">Full Name <span class="required" aria-hidden="true">*</span></label>
       <input type="text" id="reporter_name" name="reporter_name"
              value="{{ form_data.get('reporter_name', '') }}"
-             maxlength="100" class="form-control" required />
-      {% if errors.reporter_name %}<span class="error-msg">{{ errors.reporter_name }}</span>{% endif %}
+             placeholder="Your full name"
+             autocomplete="name"
+             maxlength="100" class="form-control" required
+             {% if errors.reporter_name %}aria-invalid="true" aria-describedby="err-reporter"{% endif %} />
+      {% if errors.reporter_name %}<span id="err-reporter" class="error-msg" role="alert">{{ errors.reporter_name }}</span>{% endif %}
     </div>
 
     <!-- Contact info -->
     <div class="form-group {{ 'has-error' if errors.contact_info }}">
-      <label for="contact_info">Contact Information <span class="required">*</span></label>
+      <label for="contact_info">Contact Information <span class="required" aria-hidden="true">*</span></label>
       <input type="text" id="contact_info" name="contact_info"
              value="{{ form_data.get('contact_info', '') }}"
              placeholder="Email address or phone number"
-             maxlength="150" class="form-control" required />
-      <small class="field-hint">{{ contact_hint }}</small>
-      {% if errors.contact_info %}<span class="error-msg">{{ errors.contact_info }}</span>{% endif %}
+             autocorrect="off"
+             autocapitalize="none"
+             spellcheck="false"
+             maxlength="150" class="form-control" required
+             aria-describedby="contact-hint{% if errors.contact_info %} err-contact{% endif %}"
+             {% if errors.contact_info %}aria-invalid="true"{% endif %} />
+      <small id="contact-hint" class="field-hint">{{ contact_hint }}</small>
+      {% if errors.contact_info %}<span id="err-contact" class="error-msg" role="alert">{{ errors.contact_info }}</span>{% endif %}
     </div>
-
+  </div>
+</fieldset>

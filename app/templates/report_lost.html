@@ -3,22 +3,66 @@
 {% block title %}Report Lost Item — Campus Lost and Found{% endblock %}
 
 {% block content %}
+<div class="report-layout">
+  <!-- ── Left Column: Title, Progress Indicator & Guidance ──────── -->
+  <aside class="report-sidebar js-page-reveal">
+    <span class="form-type-pill form-type-pill--lost">
+      <span class="form-type-pill__dot" aria-hidden="true"></span>
+      Lost Item Report
+    </span>
 
-<div class="card form-card">
-  <h2>🔴 Report a Lost Item</h2>
-  <p class="form-intro">Fill in as much detail as possible. The more you share, the easier it is for someone to identify and return your item.</p>
+    <h1 class="report-sidebar__title">Report a Lost Item</h1>
+    <p class="report-sidebar__copy">
+      Share specific details about your missing belonging so anyone who finds it on campus can recognize and return it quickly.
+    </p>
 
-  <form method="post" action="{{ url_for('main.report_lost') }}" novalidate>
-    {% set location_label = "Where Was It Lost?" %}
-    {% set date_label = "Date Lost" %}
-    {% set contact_hint = "This will be shown publicly so finders can contact you." %}
-    {% include "_report_form_fields.html" %}
+    <nav class="report-steps" aria-label="Form sections">
+      <a href="#section-item" class="report-step is-active" data-step-target="1">
+        <span class="report-step__num">01</span>
+        <span class="report-step__label">Item Information</span>
+      </a>
+      <a href="#section-location" class="report-step" data-step-target="2">
+        <span class="report-step__num">02</span>
+        <span class="report-step__label">Location &amp; Date</span>
+      </a>
+      <a href="#section-reporter" class="report-step" data-step-target="3">
+        <span class="report-step__num">03</span>
+        <span class="report-step__label">Reporter Information</span>
+      </a>
+    </nav>
 
-    <div class="form-actions">
-      <button type="submit" class="btn btn-danger">Submit Lost Report</button>
-      <a href="{{ url_for('main.index') }}" class="btn btn-outline">Cancel</a>
+    <div class="glass-card report-tips">
+      <p class="report-tips__heading">Helpful guidelines</p>
+      <ul class="report-tips__list">
+        <li>Include distinguishing marks like stickers, case colour, or engravings.</li>
+        <li>Pick the closest campus building or landmark where you last saw it.</li>
+        <li>Double-check your email or phone number so finders can reach you.</li>
+      </ul>
     </div>
-  </form>
-</div>
+  </aside>
 
+  <!-- ── Right Column: Individual Glass Form Panels ─────────────── -->
+  <div class="report-main">
+    <form method="post" action="{{ url_for('main.report_lost') }}" class="report-form" novalidate>
+      {% set section2_title = "Location & Date" %}
+      {% set section2_desc = "Where and when did you last have this item?" %}
+      {% set section3_title = "Reporter Information" %}
+      {% set section3_desc = "How can a finder contact you to return it?" %}
+      {% set location_label = "Where Was It Lost?" %}
+      {% set date_label = "Date Lost" %}
+      {% set contact_hint = "This will be shown publicly so finders can contact you." %}
+      {% include "_report_form_fields.html" %}
+
+      <div class="form-actions form-actions--bar js-form-section">
+        <button type="submit" class="glass-btn glass-btn--danger glass-btn--lg">
+          <span>Submit Lost Report</span>
+          <svg viewBox="0 0 18 18" fill="none" class="glass-btn__icon" aria-hidden="true">
+            <path d="M3.75 9H14.25M14.25 9L9.75 4.5M14.25 9L9.75 13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <a href="{{ url_for('main.index') }}" class="glass-btn glass-btn--subtle glass-btn--lg">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
 {% endblock %}

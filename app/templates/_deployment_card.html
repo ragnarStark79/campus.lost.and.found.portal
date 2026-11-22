@@ -1,49 +1,65 @@
-<!-- ── Latest Deployment Status Card ─────────────────────────── -->
+<!-- ── Latest Deployment Glass Panel Content ───────────────────── -->
 <aside class="deployment-card" aria-label="Deployment Status">
   <div class="deployment-card-header">
     <div class="deployment-title-wrap">
-      <span class="deployment-rocket-icon" aria-hidden="true">🚀</span>
+      <span class="deployment-eyebrow">SYSTEM ACTIVITY</span>
       <h3 class="deployment-heading">Latest Deployment</h3>
     </div>
-    {% if latest_deployment.is_confirmed %}
-      <span class="deployment-badge deployment-badge-success">
-        <span class="status-dot status-dot-success" aria-hidden="true"></span>
-        {{ latest_deployment.status }}
-      </span>
-    {% else %}
-      <span class="deployment-badge deployment-badge-pending">
-        <span class="status-dot status-dot-pending" aria-hidden="true"></span>
-        {{ latest_deployment.status }}
-      </span>
-    {% endif %}
+
+    <div class="deployment-header-right">
+      {% if latest_deployment.is_confirmed %}
+        <span class="deployment-badge deployment-badge-success">
+          <span class="status-dot status-dot-success" aria-hidden="true"></span>
+          {{ latest_deployment.status }}
+        </span>
+      {% else %}
+        <span class="deployment-badge deployment-badge-pending">
+          <span class="status-dot status-dot-pending" aria-hidden="true"></span>
+          {{ latest_deployment.status }}
+        </span>
+      {% endif %}
+
+      <button
+        type="button"
+        class="deploy-close"
+        id="deploymentPopoverClose"
+        popovertarget="deployment-popover"
+        popovertargetaction="hide"
+        aria-label="Close deployment details"
+      >
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
   </div>
 
   <p class="deployment-message">{{ latest_deployment.message }}</p>
 
-  <div class="deployment-meta-grid">
+  <dl class="deployment-meta-grid">
     <div class="deployment-meta-item">
-      <span class="meta-label">Pipeline:</span>
-      <span class="meta-value font-medium">{{ latest_deployment.pipeline }}</span>
+      <dt class="meta-label">Pipeline</dt>
+      <dd class="meta-value font-medium">{{ latest_deployment.pipeline }}</dd>
     </div>
 
     <div class="deployment-meta-item">
-      <span class="meta-label">Deployment path:</span>
-      <span class="meta-value deployment-path-tag">{{ latest_deployment.deployment_path }}</span>
+      <dt class="meta-label">Deployment path</dt>
+      <dd class="meta-value deployment-path-tag">{{ latest_deployment.deployment_path }}</dd>
     </div>
 
     <div class="deployment-meta-item">
-      <span class="meta-label">Last deployed:</span>
-      <span class="meta-value" title="{{ latest_deployment.timestamp_utc }}">
-        📅 {{ latest_deployment.timestamp_ist }}
-      </span>
+      <dt class="meta-label">Last deployed</dt>
+      <dd class="meta-value" title="{{ latest_deployment.timestamp_utc }}">
+        {{ latest_deployment.timestamp_ist }}
+      </dd>
     </div>
 
     <div class="deployment-meta-item deployment-commit-item">
-      <span class="meta-label">Commit:</span>
-      <div class="meta-value commit-wrapper">
+      <dt class="meta-label">Commit</dt>
+      <dd class="meta-value commit-wrapper">
         <code class="commit-badge">{{ latest_deployment.commit }}</code>
         <span class="commit-subject" title="{{ latest_deployment.commit_message }}">{{ latest_deployment.commit_message }}</span>
-      </div>
+      </dd>
     </div>
-  </div>
+  </dl>
 </aside>
