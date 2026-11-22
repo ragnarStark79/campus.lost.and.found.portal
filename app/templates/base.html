@@ -1,19 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}Campus Lost and Found Portal{% endblock %}</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none'%3E%3Crect width='28' height='28' rx='7' fill='%230B4F8A'/%3E%3Cpath d='M14 5.5C10.13 5.5 7 8.63 7 12.5C7 17.15 12.48 21.8 13.62 22.7C13.84 22.88 14.16 22.88 14.38 22.7C15.52 21.8 21 17.15 21 12.5C21 8.63 17.87 5.5 14 5.5Z' stroke='%23FFFFFF' stroke-width='1.8'/%3E%3Ccircle cx='14' cy='12.3' r='2.5' stroke='%23A9DBFF' stroke-width='1.8'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none'%3E%3Crect width='28' height='28' rx='7' fill='%230B4F8A'/%3E%3Cpath d='M14 5.5C10.13 5.5 7 8.63 7 12.5C7 17.15 12.48 21.8 13.62 22.7C13.84 22.88 14.16 22.88 14.38 22.7C15.52 21.8 21 17.15 21 12.5C21 8.63 17.87 5.5 14 5.5Z' stroke='%23FFFFFF' stroke-width='1.8'/%3E%3Ccircle cx='14' cy='12.3' r='2.5' stroke='%23A9DBFF' stroke-width='1.8'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
+    rel="stylesheet" />
   {% block head_extra %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
 </head>
+
 <body class="{% block body_class %}page-inner{% endblock %}">
 
   <!-- ── Cinematic Orbital Page Transition Overlay ──────────────────── -->
@@ -23,10 +25,7 @@
       <svg class="page-loader__pin" viewBox="0 0 28 28" fill="none" aria-hidden="true">
         <path
           d="M14 3.5C9.30558 3.5 5.5 7.30558 5.5 12C5.5 17.65 12.14 23.28 13.52 24.38C13.8 24.6 14.2 24.6 14.48 24.38C15.86 23.28 22.5 17.65 22.5 12C22.5 7.30558 18.6944 3.5 14 3.5Z"
-          stroke="currentColor"
-          stroke-width="1.7"
-          stroke-linejoin="round"
-        />
+          stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
         <circle cx="14" cy="11.75" r="3" stroke="currentColor" stroke-width="1.7" />
       </svg>
       <span class="page-loader__wordmark">LAF</span>
@@ -63,14 +62,12 @@
     <div class="site-header__inner">
       <!-- Left: LAF Brand (smoothly hides upward on scroll) -->
       <div class="site-header__left">
-        <a class="site-brand" id="siteBrand" href="{{ url_for('main.index') }}" aria-label="LAF — Campus Lost and Found Portal">
+        <a class="site-brand" id="siteBrand" href="{{ url_for('main.index') }}"
+          aria-label="LAF — Campus Lost and Found Portal">
           <svg class="site-brand__icon" viewBox="0 0 28 28" fill="none" aria-hidden="true">
             <path
               d="M14 3.5C9.30558 3.5 5.5 7.30558 5.5 12C5.5 17.65 12.14 23.28 13.52 24.38C13.8 24.6 14.2 24.6 14.48 24.38C15.86 23.28 22.5 17.65 22.5 12C22.5 7.30558 18.6944 3.5 14 3.5Z"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linejoin="round"
-            />
+              stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
             <circle cx="14" cy="11.75" r="3" stroke="currentColor" stroke-width="1.7" />
           </svg>
           <span class="site-brand__text">LAF</span>
@@ -81,33 +78,24 @@
       <nav class="site-nav" aria-label="Primary">
         <ul class="site-nav__list">
           <li class="site-nav__item">
-            <a
-              href="{{ url_for('main.index') }}"
-              class="site-nav__control {{ 'active' if is_home }}"
-              {% if is_home %}aria-current="page"{% endif %}
-            >Home</a>
+            <a href="{{ url_for('main.index') }}" class="site-nav__control {{ 'active' if is_home }}" {% if is_home
+              %}aria-current="page" {% endif %}>Dashboard</a>
           </li>
 
           <li class="site-nav__item site-nav__item--dropdown">
-            <button
-              type="button"
-              class="site-nav__control site-nav__trigger {{ 'active' if is_lost_group }}"
-              id="navLostTrigger"
-              aria-expanded="false"
-              aria-controls="navLostMenu"
-            >
+            <button type="button" class="site-nav__control site-nav__trigger {{ 'active' if is_lost_group }}"
+              id="navLostTrigger" aria-expanded="false" aria-controls="navLostMenu">
               <span>Lost / Report</span>
               <svg class="site-nav__chevron" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
               </svg>
             </button>
             <ul id="navLostMenu" class="site-nav__dropdown" hidden>
               <li>
-                <a
-                  href="{{ url_for('main.browse', type='lost') }}"
-                  class="site-nav__dropdown-link {{ 'active' if is_lost_browse }}"
-                  {% if is_lost_browse %}aria-current="page"{% endif %}
-                >
+                <a href="{{ url_for('main.browse', type='lost') }}"
+                  class="site-nav__dropdown-link {{ 'active' if is_lost_browse }}" {% if is_lost_browse
+                  %}aria-current="page" {% endif %}>
                   <span class="site-nav__dropdown-dot site-nav__dropdown-dot--lost" aria-hidden="true"></span>
                   <span class="site-nav__dropdown-copy">
                     <span class="site-nav__dropdown-title">Lost Items</span>
@@ -116,11 +104,9 @@
                 </a>
               </li>
               <li>
-                <a
-                  href="{{ url_for('main.report_lost') }}"
-                  class="site-nav__dropdown-link {{ 'active' if is_report_lost }}"
-                  {% if is_report_lost %}aria-current="page"{% endif %}
-                >
+                <a href="{{ url_for('main.report_lost') }}"
+                  class="site-nav__dropdown-link {{ 'active' if is_report_lost }}" {% if is_report_lost
+                  %}aria-current="page" {% endif %}>
                   <span class="site-nav__dropdown-dot site-nav__dropdown-dot--lost" aria-hidden="true"></span>
                   <span class="site-nav__dropdown-copy">
                     <span class="site-nav__dropdown-title">Report Lost Item</span>
@@ -132,25 +118,19 @@
           </li>
 
           <li class="site-nav__item site-nav__item--dropdown">
-            <button
-              type="button"
-              class="site-nav__control site-nav__trigger {{ 'active' if is_found_group }}"
-              id="navFoundTrigger"
-              aria-expanded="false"
-              aria-controls="navFoundMenu"
-            >
+            <button type="button" class="site-nav__control site-nav__trigger {{ 'active' if is_found_group }}"
+              id="navFoundTrigger" aria-expanded="false" aria-controls="navFoundMenu">
               <span>Found / Report</span>
               <svg class="site-nav__chevron" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
               </svg>
             </button>
             <ul id="navFoundMenu" class="site-nav__dropdown" hidden>
               <li>
-                <a
-                  href="{{ url_for('main.browse', type='found') }}"
-                  class="site-nav__dropdown-link {{ 'active' if is_found_browse }}"
-                  {% if is_found_browse %}aria-current="page"{% endif %}
-                >
+                <a href="{{ url_for('main.browse', type='found') }}"
+                  class="site-nav__dropdown-link {{ 'active' if is_found_browse }}" {% if is_found_browse
+                  %}aria-current="page" {% endif %}>
                   <span class="site-nav__dropdown-dot site-nav__dropdown-dot--found" aria-hidden="true"></span>
                   <span class="site-nav__dropdown-copy">
                     <span class="site-nav__dropdown-title">Found Items</span>
@@ -159,11 +139,9 @@
                 </a>
               </li>
               <li>
-                <a
-                  href="{{ url_for('main.report_found') }}"
-                  class="site-nav__dropdown-link {{ 'active' if is_report_found }}"
-                  {% if is_report_found %}aria-current="page"{% endif %}
-                >
+                <a href="{{ url_for('main.report_found') }}"
+                  class="site-nav__dropdown-link {{ 'active' if is_report_found }}" {% if is_report_found
+                  %}aria-current="page" {% endif %}>
                   <span class="site-nav__dropdown-dot site-nav__dropdown-dot--found" aria-hidden="true"></span>
                   <span class="site-nav__dropdown-copy">
                     <span class="site-nav__dropdown-title">Report Found Item</span>
@@ -178,30 +156,29 @@
 
       <!-- Right: Empty spacer on desktop (keeps center nav rock-solid), Hamburger on mobile -->
       <div class="site-header__right">
-        <button
-          type="button"
-          class="site-mobile-toggle"
-          id="siteMobileToggle"
-          aria-expanded="false"
-          aria-controls="siteMobileMenu"
-          aria-label="Open navigation menu"
-        >
+        <button type="button" class="site-mobile-toggle" id="siteMobileToggle" aria-expanded="false"
+          aria-controls="siteMobileMenu" aria-label="Open navigation menu">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
           </svg>
         </button>
 
         <nav id="siteMobileMenu" class="site-mobile-menu" aria-label="Mobile Navigation" hidden>
-          <a href="{{ url_for('main.index') }}" class="site-mobile-menu__link {{ 'active' if is_home }}" {% if is_home %}aria-current="page"{% endif %}>Home</a>
+          <a href="{{ url_for('main.index') }}" class="site-mobile-menu__link {{ 'active' if is_home }}" {% if is_home
+            %}aria-current="page" {% endif %}>Dashboard</a>
           <div class="site-mobile-menu__group">
             <span class="site-mobile-menu__heading">Lost</span>
-            <a href="{{ url_for('main.browse', type='lost') }}" class="site-mobile-menu__link {{ 'active' if is_lost_browse }}">Lost Items</a>
-            <a href="{{ url_for('main.report_lost') }}" class="site-mobile-menu__link {{ 'active' if is_report_lost }}">Report Lost Item</a>
+            <a href="{{ url_for('main.browse', type='lost') }}"
+              class="site-mobile-menu__link {{ 'active' if is_lost_browse }}">Lost Items</a>
+            <a href="{{ url_for('main.report_lost') }}"
+              class="site-mobile-menu__link {{ 'active' if is_report_lost }}">Report Lost Item</a>
           </div>
           <div class="site-mobile-menu__group">
             <span class="site-mobile-menu__heading">Found</span>
-            <a href="{{ url_for('main.browse', type='found') }}" class="site-mobile-menu__link {{ 'active' if is_found_browse }}">Found Items</a>
-            <a href="{{ url_for('main.report_found') }}" class="site-mobile-menu__link {{ 'active' if is_report_found }}">Report Found Item</a>
+            <a href="{{ url_for('main.browse', type='found') }}"
+              class="site-mobile-menu__link {{ 'active' if is_found_browse }}">Found Items</a>
+            <a href="{{ url_for('main.report_found') }}"
+              class="site-mobile-menu__link {{ 'active' if is_report_found }}">Report Found Item</a>
           </div>
         </nav>
       </div>
@@ -213,16 +190,16 @@
 
   <!-- ── Flash messages ─────────────────────────────────────────────── -->
   {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-      <div class="flash-container" role="status" aria-live="polite">
-        {% for category, message in messages %}
-          <div class="flash flash-{{ category }}">
-            <span class="flash__dot" aria-hidden="true"></span>
-            <span class="flash__text">{{ message }}</span>
-          </div>
-        {% endfor %}
-      </div>
-    {% endif %}
+  {% if messages %}
+  <div class="flash-container" role="status" aria-live="polite">
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}">
+      <span class="flash__dot" aria-hidden="true"></span>
+      <span class="flash__text">{{ message }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
   {% endwith %}
 
   <!-- ── Page content ───────────────────────────────────────────────── -->
@@ -246,4 +223,5 @@
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
+
 </html>
