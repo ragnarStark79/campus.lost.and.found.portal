@@ -73,6 +73,15 @@ class nagios_server (
     notify  => Exec['validate_nagios4_config'],
   }
 
+  # Disable Ubuntu's default sample localhost.cfg (its Swap Usage check fails on
+  # swapless AWS EC2 instances and duplicates our Puppet-managed puppet-master host).
+  exec { 'disable_nagios4_default_localhost':
+    command => '/bin/sed -i \'s|^[[:space:]]*cfg_file=/etc/nagios4/objects/localhost\.cfg$|# Disabled by Puppet (nagios_server): cfg_file=/etc/nagios4/objects/localhost.cfg|\' /etc/nagios4/nagios.cfg',
+    onlyif  => '/bin/grep -qE "^[[:space:]]*cfg_file=/etc/nagios4/objects/localhost\.cfg$" /etc/nagios4/nagios.cfg',
+    require => Package['nagios4'],
+    notify  => Exec['validate_nagios4_config'],
+  }
+
   # ── 3. Declarative Nagios 4 Object Definitions ──────────────────────────────
   file { '/etc/nagios4/conf.d/lostandfound_templates.cfg':
     ensure  => file,
@@ -147,6 +156,7 @@ class nagios_server (
       Package['nagios-nrpe-plugin'],
       Package['monitoring-plugins-basic'],
       Exec['enable_nagios4_conf_d'],
+      Exec['disable_nagios4_default_localhost'],
     ],
     notify      => Service['nagios4'],
   }
@@ -237,6 +247,7 @@ class nagios_server (
     require => [
       Package['nagios4'],
       Exec['enable_nagios4_conf_d'],
+      Exec['disable_nagios4_default_localhost'],
       File['/etc/nagios4/conf.d/lostandfound_templates.cfg'],
       File['/etc/nagios4/conf.d/lostandfound_commands.cfg'],
       File['/etc/nagios4/conf.d/lostandfound_hosts.cfg'],
