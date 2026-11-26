@@ -1,0 +1,30 @@
+<%- |
+  String[1] $admin_username,
+| -%>
+# Managed by Puppet (nagios_server) — manual edits will be overwritten.
+# Apache2 CGI integration for Nagios Core 4 on Ubuntu 24.04 LTS.
+# External IP filtering is enforced at the AWS Security Group layer (TCP 80 -> admin /32).
+
+ScriptAlias /cgi-bin/nagios4 /usr/lib/cgi-bin/nagios4
+ScriptAlias /nagios4/cgi-bin /usr/lib/cgi-bin/nagios4
+
+Alias /nagios4/stylesheets /etc/nagios4/stylesheets
+Alias /nagios4 /usr/share/nagios4/htdocs
+
+<DirectoryMatch (/usr/share/nagios4/htdocs|/usr/lib/cgi-bin/nagios4|/etc/nagios4/stylesheets)>
+    Options FollowSymLinks
+    DirectoryIndex index.php index.html
+    AllowOverride AuthConfig
+
+    AuthDigestDomain "/nagios4/"
+    AuthDigestProvider file
+    AuthUserFile /etc/nagios4/htdigest.users
+    AuthName "Nagios4"
+    AuthType Digest
+
+    Require user <%= $admin_username %>
+</DirectoryMatch>
+
+<Directory /usr/lib/cgi-bin/nagios4>
+    Options +ExecCGI
+</Directory>

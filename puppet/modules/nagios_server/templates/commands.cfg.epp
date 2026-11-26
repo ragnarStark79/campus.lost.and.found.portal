@@ -1,0 +1,26 @@
+<%- |
+  Integer[1, 65535] $nrpe_port,
+| -%>
+# Managed by Puppet (nagios_server) — manual edits will be overwritten.
+# Custom Nagios Core 4 command definitions using unique names to avoid collisions
+# with Ubuntu 24.04 default /etc/nagios4/objects/commands.cfg and monitoring-plugins.
+
+define command {
+    command_name    lostandfound_check_ping
+    command_line    /usr/lib/nagios/plugins/check_ping -H $HOSTADDRESS$ -w $ARG1$ -c $ARG2$ -p 5
+}
+
+define command {
+    command_name    lostandfound_check_http_port
+    command_line    /usr/lib/nagios/plugins/check_http -I $HOSTADDRESS$ -p $ARG1$ -u $ARG2$ -e 200 -w $ARG3$ -c $ARG4$ -t 10
+}
+
+define command {
+    command_name    lostandfound_check_http_health
+    command_line    /usr/lib/nagios/plugins/check_http -I $HOSTADDRESS$ -p $ARG1$ -u $ARG2$ -s '$ARG3$' -e 200 -w $ARG4$ -c $ARG5$ -t 10
+}
+
+define command {
+    command_name    lostandfound_check_nrpe
+    command_line    /usr/lib/nagios/plugins/check_nrpe -H $HOSTADDRESS$ -p <%= $nrpe_port %> -t 20 -c $ARG1$
+}

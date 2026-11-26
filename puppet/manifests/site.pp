@@ -13,6 +13,9 @@ node default {
 # ── Puppet Master Node ───────────────────────────────────────────────────────
 node 'puppet-master', /^puppet-master/ {
   include baseline
+  include nagios_server
+
+  Class['baseline'] -> Class['nagios_server']
 
   file { '/var/log/puppet-master-baseline.marker':
     ensure  => file,
@@ -27,6 +30,9 @@ node 'puppet-master', /^puppet-master/ {
 # ── Puppet Agent & Application Host Node ────────────────────────────────────
 node 'puppet-agent', /^puppet-agent/ {
   include baseline
+  include nrpe_client
+
+  Class['baseline'] -> Class['nrpe_client']
 
   # Durable Application Configuration via Hiera (Master-side persistence):
   # Hiera common.yaml on the Master stores the durable desired image and configuration.

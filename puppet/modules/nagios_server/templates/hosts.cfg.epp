@@ -1,0 +1,22 @@
+<%- |
+  String[1] $agent_hostname,
+  String[1] $agent_ip,
+  String[1] $master_hostname,
+  String[1] $master_ip,
+| -%>
+# Managed by Puppet (nagios_server) — manual edits will be overwritten.
+# Monitored EC2 infrastructure hosts using static VPC private IPv4 addresses.
+
+define host {
+    use                     lostandfound-host
+    host_name               <%= $master_hostname %>
+    alias                   Puppet Master & Nagios Server (<%= $master_ip %>)
+    address                 <%= $master_ip %>
+}
+
+define host {
+    use                     lostandfound-host
+    host_name               <%= $agent_hostname %>
+    alias                   Puppet Agent & Campus Lost and Found App Host (<%= $agent_ip %>)
+    address                 <%= $agent_ip %>
+}

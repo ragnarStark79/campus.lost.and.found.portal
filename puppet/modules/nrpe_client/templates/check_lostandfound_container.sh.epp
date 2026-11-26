@@ -1,0 +1,52 @@
+<%- |
+  String[1] $container_name,
+  String[1] $service_name,
+| -%>
+#!/usr/bin/env bash
+# ==============================================================================
+# Managed by Puppet (nrpe_client) — manual edits will be overwritten.
+# Nagios NRPE Campus Lost and Found Service & Container Health Plugin (Read-Only)
+# ==============================================================================
+# Invoked via narrowly scoped zero-argument sudoers rule by nagios user.
+# Exit codes: 0=OK, 1=WARNING, 2=CRITICAL
+# ==============================================================================
+
+set -euo pipefail
+
+SERVICE_NAME="<%= $service_name %>"
+CONTAINER_NAME="<%= $container_name %>"
+
+if ! /usr/bin/systemctl is-active --quiet "$SERVICE_NAME"; then
+  SVC_STATE="$(/usr/bin/systemctl is-active "$SERVICE_NAME" 2>/dev/null || echo 'inactive')"
+  echo "APP CRITICAL - systemd service ${SERVICE_NAME}.service is ${SVC_STATE}"
+  exit 2
+fi
+
+INSPECT_OUT="$(/usr/bin/docker inspect --format '{{.State.Running}}|{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}|{{.Config.Image}}' "$CONTAINER_NAME" 2>/dev/null || true)"
+
+if [ -z "$INSPECT_OUT" ]; then
+  echo "APP CRITICAL - container ${CONTAINER_NAME} does not exist"
+  exit 2
+fi
+
+IFS='|' read -r IS_RUNNING HEALTH_STATUS IMAGE_REF <<< "$INSPECT_OUT"
+
+if [ "$IS_RUNNING" != "true" ]; then
+  echo "APP CRITICAL - container ${CONTAINER_NAME} is not running (health=${HEALTH_STATUS}, image=${IMAGE_REF})"
+  exit 2
+fi
+
+case "$HEALTH_STATUS" in
+  healthy|none)
+    echo "APP OK - ${SERVICE_NAME}.service active; container ${CONTAINER_NAME} running (health=${HEALTH_STATUS}, image=${IMAGE_REF}) | container_running=1;;;0;1"
+    exit 0
+    ;;
+  starting)
+    echo "APP WARNING - container ${CONTAINER_NAME} is still starting (health=starting, image=${IMAGE_REF}) | container_running=1;;;0;1"
+    exit 1
+    ;;
+  *)
+    echo "APP CRITICAL - container ${CONTAINER_NAME} unhealthy (health=${HEALTH_STATUS}, image=${IMAGE_REF}) | container_running=0;;;0;1"
+    exit 2
+    ;;
+esac

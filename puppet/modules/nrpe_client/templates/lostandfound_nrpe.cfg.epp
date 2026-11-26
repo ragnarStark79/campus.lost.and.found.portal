@@ -1,0 +1,25 @@
+<%- |
+  String[1] $data_dir,
+  String[1] $disk_critical_pct,
+  String[1] $disk_warning_pct,
+  String[1] $load_critical,
+  String[1] $load_warning,
+  Integer[1, 99] $mem_critical_pct,
+  Integer[1, 99] $mem_warning_pct,
+| -%>
+# Managed by Puppet (nrpe_client) — manual edits will be overwritten.
+# Explicitly permitted static NRPE commands (dont_blame_nrpe=0; zero $ARG*$ parameters).
+
+# Agent CPU Load (t3.small: 2 vCPUs)
+command[check_load]=/usr/lib/nagios/plugins/check_load -r -w <%= $load_warning %> -c <%= $load_critical %>
+
+# Agent Disk Utilization — Root Filesystem & Persistent App Data Path
+command[check_disk_root]=/usr/lib/nagios/plugins/check_disk -w <%= $disk_warning_pct %> -c <%= $disk_critical_pct %> -p /
+command[check_disk_data]=/usr/lib/nagios/plugins/check_disk -w <%= $disk_warning_pct %> -c <%= $disk_critical_pct %> -p <%= $data_dir %>
+
+# Agent Memory Utilization (read-only /proc/meminfo, no sudo required)
+command[check_memory]=/usr/local/lib/nagios/plugins/check_memory.sh -w <%= $mem_warning_pct %> -c <%= $mem_critical_pct %>
+
+# Docker Daemon & Application Container Status (narrow zero-argument sudoers rules)
+command[check_docker_daemon]=/usr/bin/sudo -n /usr/local/lib/nagios/plugins/check_docker_daemon.sh
+command[check_lostandfound_container]=/usr/bin/sudo -n /usr/local/lib/nagios/plugins/check_lostandfound_container.sh

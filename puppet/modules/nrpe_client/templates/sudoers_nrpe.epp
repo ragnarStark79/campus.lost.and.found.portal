@@ -1,0 +1,8 @@
+# Managed by Puppet (nrpe_client) — manual edits will be overwritten.
+# Least-privilege sudoers rules for NRPE Docker & systemd read-only checks.
+# The nagios user is intentionally NOT a member of the docker group.
+# Trailing "" explicitly prohibits passing any command-line arguments.
+
+Defaults:nagios !requiretty
+nagios ALL=(root) NOPASSWD: /usr/local/lib/nagios/plugins/check_docker_daemon.sh ""
+nagios ALL=(root) NOPASSWD: /usr/local/lib/nagios/plugins/check_lostandfound_container.sh ""

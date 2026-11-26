@@ -1,0 +1,32 @@
+<%- |
+  Array[String[1], 1] $allowed_hosts,
+  String[1] $server_address,
+  Integer[1, 65535] $server_port,
+| -%>
+# Managed by Puppet (nrpe_client) — manual edits will be overwritten.
+# Hardened NRPE 4.1 configuration for Ubuntu 24.04 LTS (Campus Lost & Found Agent).
+
+log_facility=daemon
+debug=0
+pid_file=/run/nagios/nrpe.pid
+
+# Bind strictly to the private VPC interface on port 5666
+server_address=<%= $server_address %>
+server_port=<%= $server_port %>
+
+# Run unprivileged as nagios:nagios (NOT in the docker group)
+nrpe_user=nagios
+nrpe_group=nagios
+
+# Only allow Nagios Master (and Agent private IP for local self-checks)
+allowed_hosts=<%= $allowed_hosts.join(',') %>
+
+# CRITICAL SECURITY SETTING: Disable arbitrary command arguments
+dont_blame_nrpe=0
+allow_bash_command_substitution=0
+
+command_timeout=30
+connection_timeout=300
+
+# Load explicit, Puppet-managed command definitions
+include_dir=/etc/nagios/nrpe.d/

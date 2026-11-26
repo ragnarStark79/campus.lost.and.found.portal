@@ -1,0 +1,95 @@
+<%- |
+  String[1] $agent_hostname,
+  String[1] $app_health_expect,
+  String[1] $app_health_uri,
+  Integer[1, 65535] $app_port,
+  Integer[1, 60] $http_critical,
+  Integer[1, 30] $http_warning,
+  String[1] $master_hostname,
+  String[1] $ping_critical,
+  String[1] $ping_warning,
+| -%>
+# Managed by Puppet (nagios_server) — manual edits will be overwritten.
+# Service checks covering Master availability, Agent availability, HTTP portal,
+# Flask /health endpoint, CPU load, disk utilization, memory, Docker daemon,
+# and the Campus Lost and Found application container/service.
+
+# 1. Puppet Master Availability (PING)
+define service {
+    use                     lostandfound-service
+    host_name               <%= $master_hostname %>
+    service_description     PING Availability
+    check_command           lostandfound_check_ping!<%= $ping_warning %>!<%= $ping_critical %>
+}
+
+# 2. Puppet Agent Availability (PING)
+define service {
+    use                     lostandfound-service
+    host_name               <%= $agent_hostname %>
+    service_description     PING Availability
+    check_command           lostandfound_check_ping!<%= $ping_warning %>!<%= $ping_critical %>
+}
+
+# 3. Agent HTTP Availability (Campus Lost & Found Portal Homepage)
+define service {
+    use                     lostandfound-service
+    host_name               <%= $agent_hostname %>
+    service_description     Campus Portal HTTP Port <%= $app_port %>
+    check_command           lostandfound_check_http_port!<%= $app_port %>!/!<%= $http_warning %>!<%= $http_critical %>
+}
+
+# 4. Flask Application /health Endpoint
+define service {
+    use                     lostandfound-service
+    host_name               <%= $agent_hostname %>
+    service_description     Flask Health Endpoint
+    check_command           lostandfound_check_http_health!<%= $app_port %>!<%= $app_health_uri %>!<%= $app_health_expect %>!<%= $http_warning %>!<%= $http_critical %>
+}
+
+# 5. Agent CPU Load (NRPE)
+define service {
+    use                     lostandfound-service
+    host_name               <%= $agent_hostname %>
+    service_description     CPU Load
+    check_command           lostandfound_check_nrpe!check_load
+}
+
+# 6a. Agent Root Filesystem Disk Utilization (NRPE)
+define service {
+    use                     lostandfound-service
+    host_name               <%= $agent_hostname %>
+    service_description     Disk Usage Root
+    check_command           lostandfound_check_nrpe!check_disk_root
+}
+
+# 6b. Agent Persistent Application Data Disk Utilization (NRPE)
+define service {
+    use                     lostandfound-service
+    host_name               <%= $agent_hostname %>
+    service_description     Disk Usage App Data
+    check_command           lostandfound_check_nrpe!check_disk_data
+}
+
+# 7. Agent Memory Utilization (NRPE)
+define service {
+    use                     lostandfound-service
+    host_name               <%= $agent_hostname %>
+    service_description     Memory Utilization
+    check_command           lostandfound_check_nrpe!check_memory
+}
+
+# 8. Docker Daemon Status (NRPE)
+define service {
+    use                     lostandfound-service
+    host_name               <%= $agent_hostname %>
+    service_description     Docker Daemon Status
+    check_command           lostandfound_check_nrpe!check_docker_daemon
+}
+
+# 9. Campus Lost and Found Application Container & Systemd Service Status (NRPE)
+define service {
+    use                     lostandfound-service
+    host_name               <%= $agent_hostname %>
+    service_description     Lost and Found Container Status
+    check_command           lostandfound_check_nrpe!check_lostandfound_container
+}

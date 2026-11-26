@@ -1,0 +1,62 @@
+<%- |
+  Integer[1, 60] $check_interval,
+  Integer[1, 10] $max_check_attempts,
+  Integer[1, 30] $retry_interval,
+| -%>
+# Managed by Puppet (nagios_server) — manual edits will be overwritten.
+# Self-contained Nagios Core 4 timeperiod and object templates for Campus Lost & Found.
+
+define timeperiod {
+    timeperiod_name         lostandfound_24x7
+    alias                   Campus Lost and Found 24x7 Monitoring Window
+    sunday                  00:00-24:00
+    monday                  00:00-24:00
+    tuesday                 00:00-24:00
+    wednesday               00:00-24:00
+    thursday                00:00-24:00
+    friday                  00:00-24:00
+    saturday                00:00-24:00
+}
+
+define host {
+    name                            lostandfound-host
+    contact_groups                  admins
+    notifications_enabled           0
+    event_handler_enabled           1
+    flap_detection_enabled          1
+    process_perf_data               1
+    retain_status_information       1
+    retain_nonstatus_information    1
+    check_command                   lostandfound_check_ping!100.0,20%!500.0,60%
+    check_interval                  <%= $check_interval %>
+    retry_interval                  <%= $retry_interval %>
+    max_check_attempts              <%= $max_check_attempts %>
+    check_period                    lostandfound_24x7
+    notification_interval           0
+    notification_period             lostandfound_24x7
+    register                        0
+}
+
+define service {
+    name                            lostandfound-service
+    contact_groups                  admins
+    active_checks_enabled           1
+    passive_checks_enabled          1
+    parallelize_check               1
+    obsess_over_service             1
+    check_freshness                 0
+    notifications_enabled           0
+    event_handler_enabled           1
+    flap_detection_enabled          1
+    process_perf_data               1
+    retain_status_information       1
+    retain_nonstatus_information    1
+    is_volatile                     0
+    check_period                    lostandfound_24x7
+    max_check_attempts              <%= $max_check_attempts %>
+    check_interval                  <%= $check_interval %>
+    retry_interval                  <%= $retry_interval %>
+    notification_interval           0
+    notification_period             lostandfound_24x7
+    register                        0
+}
