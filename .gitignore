@@ -27,7 +27,7 @@ venv.bak/
 # files
 CAMPUS_LOST_AND_FOUND_COMPLETE_TECHNICAL_REPORT.docx
 CAMPUS_LOST_AND_FOUND_COMPLETE_TECHNICAL_REPORT.md
-
+Claude outputs/
 
 # ── Environment / secrets ─────────────────────────────────────
 .env
