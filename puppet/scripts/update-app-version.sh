@@ -124,7 +124,7 @@ metadata_dict = {
     'deployment_image_tag': image_tag,
     'deployment_workflow_run': str(run_id),
 }
-json_string = json.dumps(metadata_dict, indent=2)
+json_string = json.dumps(metadata_dict, ensure_ascii=False)
 
 updates = {
     'lostandfound::image': image,
@@ -139,14 +139,16 @@ updates = {
 }
 
 for key, val in updates.items():
-    # Escape single quotes for YAML single-quoted string
-    safe_val = str(val).replace(\"'\", \"''\")
-    pattern = rf'^({re.escape(key)}:\s*).*$'
+    # Keep YAML scalar strictly single-line and escape single quotes for YAML
+    safe_val = re.sub(r'[\r\n]+', ' ', str(val)).replace(\"'\", \"''\")
+    # Match either a single/multi-line single-quoted YAML scalar or a single-line value
+    pattern = rf'^({re.escape(key)}:[ \t]*)(?:\x27(?:[^\x27]|\x27\x27)*\x27|[^\n]*)'
     if re.search(pattern, content, flags=re.MULTILINE):
         content = re.sub(
             pattern,
             lambda m, sv=safe_val: f\"{m.group(1)}'{sv}'\",
             content,
+            count=1,
             flags=re.MULTILINE
         )
     else:
@@ -177,6 +179,13 @@ fi
 if ! grep -q "lostandfound::image: '$FULL_IMAGE'" "$TMP_HIERA"; then
   echo "ERROR: Verification failed; new image tag not found in staged file." >&2
   exit 1
+fi
+
+# Verify staged Hiera file parses as valid YAML before atomic replacement
+if [ -x /opt/puppetlabs/puppet/bin/ruby ]; then
+  /opt/puppetlabs/puppet/bin/ruby -ryaml -e 'YAML.safe_load(File.read(ARGV[0]))' "$TMP_HIERA"
+elif command -v ruby >/dev/null 2>&1; then
+  ruby -ryaml -e 'YAML.safe_load(File.read(ARGV[0]))' "$TMP_HIERA"
 fi
 
 # Atomically replace target file
